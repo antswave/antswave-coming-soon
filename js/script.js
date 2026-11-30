@@ -1,9 +1,11 @@
 // ===== Launch settings =====
-const LAUNCH_DATE = new Date("2026-12-01T00:00:00").getTime();
+const LAUNCH_DATE = new Date("2026-12-01T06:00:00").getTime();
 // When the countdown "started" — used for the progress bar
 const START_DATE = new Date("2026-10-01T00:00:00").getTime();
 
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 
 // ===== Countdown =====
 const els = {
@@ -39,7 +41,10 @@ function updateCountdown() {
   setValue(els.minutes, pad(m));
   setValue(els.seconds, pad(s));
 
-  const pct = Math.min(100, Math.max(0, ((now - START_DATE) / (LAUNCH_DATE - START_DATE)) * 100));
+  const pct = Math.min(
+    100,
+    Math.max(0, ((now - START_DATE) / (LAUNCH_DATE - START_DATE)) * 100),
+  );
   els.progress.style.width = pct.toFixed(2) + "%";
 
   if (distance === 0) {
@@ -156,10 +161,18 @@ const colony = (function antColony() {
   // --- Keep auto-spawned food away from the text & countdown ---
   let contentRects = [];
   function measure() {
-    contentRects = [...document.querySelectorAll("main > *, header > *")].map((e) => e.getBoundingClientRect());
+    contentRects = [...document.querySelectorAll("main > *, header > *")].map(
+      (e) => e.getBoundingClientRect(),
+    );
   }
   const blocked = (x, y) =>
-    contentRects.some((r) => x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24);
+    contentRects.some(
+      (r) =>
+        x > r.left - 24 &&
+        x < r.right + 24 &&
+        y > r.top - 24 &&
+        y < r.bottom + 24,
+    );
 
   // --- Food ---
   const foods = [];
@@ -179,7 +192,9 @@ const colony = (function antColony() {
         }
         tries++;
       } while (
-        (blocked(x, y) || (!nearNest && Math.hypot(x - nest.x, y - nest.y) < Math.min(W, H) * 0.3)) &&
+        (blocked(x, y) ||
+          (!nearNest &&
+            Math.hypot(x - nest.x, y - nest.y) < Math.min(W, H) * 0.3)) &&
         tries < 40
       );
     }
@@ -281,7 +296,8 @@ const colony = (function antColony() {
       let desired = a.angle + a.turn * dt * (a.state === "wander" ? 1 : 0.5);
 
       if (a.state === "wander") {
-        if (a.rest <= 0 && Math.random() < 0.002 * dt) setRest(a, rand(30, 100));
+        if (a.rest <= 0 && Math.random() < 0.002 * dt)
+          setRest(a, rand(30, 100));
         if (Math.random() < 0.02 * dt) {
           const f = nearestFood(a, sense);
           if (f) {
@@ -296,7 +312,8 @@ const colony = (function antColony() {
           a.target = null;
         } else {
           const d = Math.hypot(f.x - a.x, f.y - a.y);
-          desired += angleDiff(Math.atan2(f.y - a.y, f.x - a.x), desired) * 0.12 * dt;
+          desired +=
+            angleDiff(Math.atan2(f.y - a.y, f.x - a.x), desired) * 0.12 * dt;
           if (d < 8) {
             biteFood(f);
             a.state = "carry";
@@ -308,11 +325,16 @@ const colony = (function antColony() {
         }
       } else if (a.state === "carry") {
         const d = Math.hypot(nest.x - a.x, nest.y - a.y);
-        desired += angleDiff(Math.atan2(nest.y - a.y, nest.x - a.x), desired) * 0.1 * dt;
+        desired +=
+          angleDiff(Math.atan2(nest.y - a.y, nest.x - a.x), desired) * 0.1 * dt;
         // leave a pheromone trail
         a.drop -= dt;
         if (a.drop <= 0 && a.speed > 0.2) {
-          trailDots.push({ x: a.x - Math.cos(a.angle) * 6, y: a.y - Math.sin(a.angle) * 6, life: 1 });
+          trailDots.push({
+            x: a.x - Math.cos(a.angle) * 6,
+            y: a.y - Math.sin(a.angle) * 6,
+            life: 1,
+          });
           a.drop = 5;
         }
         if (d < 10) {
@@ -331,7 +353,8 @@ const colony = (function antColony() {
       // Steer back from the edges
       const m = 30;
       if (a.x < m || a.x > W - m || a.y < m || a.y > H - m) {
-        desired += angleDiff(Math.atan2(H / 2 - a.y, W / 2 - a.x), desired) * 0.08 * dt;
+        desired +=
+          angleDiff(Math.atan2(H / 2 - a.y, W / 2 - a.x), desired) * 0.08 * dt;
       }
 
       // Scurry away from the mouse cursor
@@ -347,13 +370,24 @@ const colony = (function antColony() {
       }
 
       a.angle = desired % TAU;
-      const busy = (a.state !== "wander" ? 1.15 : 1) * (a === story.scout && story.mode === "scout" ? 1.6 : 1);
+      const busy =
+        (a.state !== "wander" ? 1.15 : 1) *
+        (a === story.scout && story.mode === "scout" ? 1.6 : 1);
       const target = a.rest > 0 ? 0 : a.baseSpeed * busy * (1 + a.fear * 2.5);
       a.speed += (target - a.speed) * 0.15;
-      a.x = Math.max(-10, Math.min(W + 10, a.x + Math.cos(a.angle) * a.speed * dt));
-      a.y = Math.max(-10, Math.min(H + 10, a.y + Math.sin(a.angle) * a.speed * dt));
+      a.x = Math.max(
+        -10,
+        Math.min(W + 10, a.x + Math.cos(a.angle) * a.speed * dt),
+      );
+      a.y = Math.max(
+        -10,
+        Math.min(H + 10, a.y + Math.sin(a.angle) * a.speed * dt),
+      );
 
-      a.el.style.setProperty("--step", (0.26 / Math.max(0.6, a.speed)).toFixed(2) + "s");
+      a.el.style.setProperty(
+        "--step",
+        (0.26 / Math.max(0.6, a.speed)).toFixed(2) + "s",
+      );
       a.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px) rotate(${a.angle.toFixed(3)}rad)`;
     }
 
@@ -383,7 +417,8 @@ const colony = (function antColony() {
 
   // Food keeps appearing on its own (the story controls food during the scout scene)
   setInterval(() => {
-    if (!document.hidden && story.mode !== "scout" && foods.length < MAX_FOOD) addFood();
+    if (!document.hidden && story.mode !== "scout" && foods.length < MAX_FOOD)
+      addFood();
   }, 4500);
 
   function layout() {
@@ -555,10 +590,16 @@ const colony = (function antColony() {
   }
 
   const mix = (a, b, t) => a + (b - a) * t;
-  const mixColor = (c1, c2, t) => [mix(c1[0], c2[0], t), mix(c1[1], c2[1], t), mix(c1[2], c2[2], t)];
+  const mixColor = (c1, c2, t) => [
+    mix(c1[0], c2[0], t),
+    mix(c1[1], c2[1], t),
+    mix(c1[2], c2[2], t),
+  ];
 
   // World → screen. u: -1..1 across, p: 0 (far) .. 1 (near), y: height
-  const Z_NEAR = 1, Z_FAR = 7, SPREAD = 3.2;
+  const Z_NEAR = 1,
+    Z_FAR = 7,
+    SPREAD = 3.2;
   function project(u, p, y) {
     const z = mix(Z_FAR, Z_NEAR, p);
     const s = 1 / z;
@@ -601,7 +642,11 @@ const colony = (function antColony() {
         const y = height(u, p, t, flat.x);
         const pt = project(u, p, y);
         const crest = Math.min(1, Math.max(0, (y + 0.4) / 0.9));
-        const col = mixColor(mixColor(VIOLET, TEAL, (u + 1) / 2), AMBER, Math.min(1, crest * 1.1));
+        const col = mixColor(
+          mixColor(VIOLET, TEAL, (u + 1) / 2),
+          AMBER,
+          Math.min(1, crest * 1.1),
+        );
         const size = Math.max(0.6, pt.s * 3.2 * (0.7 + crest * 0.6));
         ctx.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${depthAlpha * (0.55 + crest * 0.45)})`;
         ctx.beginPath();
